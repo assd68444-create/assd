@@ -3,158 +3,171 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>جائزة يانصيب الألعاب</title>
+    <title>يانصيب الألعاب - اسحب أرباحك</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1a237e;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             text-align: center;
             margin: 0;
             padding: 0;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
         }
         .container {
-            background: linear-gradient(145deg, #3949ab, #1e88e5);
-            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
             border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
             width: 90%;
             max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
         }
-        h1 { margin-bottom: 20px; font-size: 24px; }
-        .game-box {
-            background: #fff;
+        h1 { margin-bottom: 15px; font-size: 22px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        .step-box { display: none; }
+        .step-box.active { display: block; animation: fadeIn 0.5s; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .question-card {
+            background: white;
             color: #333;
             padding: 15px;
             border-radius: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
+            text-align: right;
         }
-        input[type="text"], input[type="password"] {
+        input[type="text"], input[type="tel"] {
             width: 90%;
             padding: 12px;
             margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
             font-size: 16px;
         }
         button {
             background: #ffca28;
             color: #000;
             border: none;
-            padding: 12px 25px;
-            border-radius: 5px;
+            padding: 12px 20px;
+            border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
             font-size: 16px;
-            margin-top: 10px;
             width: 100%;
+            transition: 0.3s;
         }
-        button:hover { background: #ffb300; }
+        button:hover { background: #ffb300; transform: scale(1.02); }
         
-        /* Wheel Styles */
-        .wheel-container {
-            position: relative;
-            width: 250px;
-            height: 250px;
-            margin: 20px auto;
-        }
+        /* Wheel */
+        .wheel-wrapper { position: relative; width: 250px; height: 250px; margin: 20px auto; }
         .wheel {
-            width: 100%;
-            height: 100%;
+            width: 100%; height: 100%;
             border-radius: 50%;
             border: 5px solid #fff;
-            background: conic-gradient(
-                #f44336 0deg 45deg, 
-                #2196f3 45deg 90deg, 
-                #4caf50 90deg 135deg, 
-                #ffeb3b 135deg 180deg, 
-                #9c27b0 180deg 225deg, 
-                #ff9800 225deg 270deg, 
-                #00bcd4 270deg 315deg, 
-                #e91e63 315deg 360deg
-            );
+            background: conic-gradient(#f44336 0% 12.5%, #2196f3 12.5% 25%, #4caf50 25% 37.5%, #ffeb3b 37.5% 50%, #9c27b0 50% 62.5%, #ff9800 62.5% 75%, #00bcd4 75% 87.5%, #e91e63 87.5% 100%);
             transition: transform 4s cubic-bezier(0.25, 0.1, 0.25, 1);
         }
         .arrow {
-            position: absolute;
-            top: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0; 
-            height: 0; 
-            border-left: 15px solid transparent;
-            border-right: 15px solid transparent;
-            border-top: 25px solid white;
-            z-index: 10;
+            position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+            border-left: 15px solid transparent; border-right: 15px solid transparent;
+            border-top: 25px solid white; z-index: 10;
         }
-        .hidden { display: none; }
         .loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #3498db;
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
-            animation: spin 1s linear infinite;
-            margin: 10px auto;
+            border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%;
+            width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 10px auto;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .prize-display {
+            background: #fff; color: #333; padding: 10px; border-radius: 8px; margin-top: 10px;
+            font-weight: bold; font-size: 18px;
+        }
     </style>
 </head>
 <body>
 
-<div class="container" id="main-game">
-    <h1>🎉 مبروك! لقد ربحت في اليانصيب!</h1>
-    <p>أجب على السؤال التالي لتأكيد هويتك:</p>
-    
-    <div class="game-box">
-        <p>ما هي اللعبة التي تحتوي على "سلسلة الملك"؟</p>
-        <input type="text" id="answerInput" placeholder="اكتب الإجابة هنا...">
-        <button onclick="checkAnswer()">تحقق</button>
+<div class="container">
+    <!-- Step 1: Questions -->
+    <div id="quiz-section" class="step-box active">
+        <h1>🎮 اختبار اليانصيب</h1>
+        <p>أجب على الأسئلة التالية للفوز بالجائزة الكبرى!</p>
+        <div id="quiz-container"></div>
     </div>
-</div>
 
-<div class="container hidden" id="wheel-section">
-    <h1>🎡 عجلة الحظ المالية</h1>
-    <p>لقد حصلت على فرصة دوران مجانية!</p>
-    
-    <div class="wheel-container">
-        <div class="arrow"></div>
-        <div class="wheel" id="wheel"></div>
+    <!-- Step 2: Wheel -->
+    <div id="wheel-section" class="step-box">
+        <h1>🎡 عجلة الحظ المالية</h1>
+        <p>أنت مؤهل! دوّر العجلة لكسب مكافأتك:</p>
+        <div class="wheel-wrapper">
+            <div class="arrow"></div>
+            <div class="wheel" id="wheel"></div>
+        </div>
+        <button onclick="spinWheel()">دوران!</button>
+        <div id="prize-result" class="prize-display" style="display:none;"></div>
     </div>
-    <div id="spin-btn" onclick="spinWheel()">دوران!</div>
-    <div id="prize-result" style="margin-top:15px; font-weight:bold; color:#ffeb3b;"></div>
-</div>
 
-<div class="container hidden" id="login-section">
-    <h1>🔐 تأكيد الجائزة</h1>
-    <p>أدخل رقم هاتفك لتفعيل الجائزة:</p>
-    <div class="game-box">
-        <select id="app-select" style="width:95%; padding:10px; margin-bottom:10px;">
-            <option value="WhatsApp">واتساب</option>
-            <option value="Telegram">تيليجرام</option>
-            <option value="Facebook">فيسبوك</option>
-        </select>
-        <input type="tel" id="phoneInput" placeholder="رقم الهاتف (مثال: +966...)">
-        <button onclick="submitData()">تأكيد واستلام الجائزة</button>
+    <!-- Step 3: Verification -->
+    <div id="login-section" class="step-box">
+        <h1>🔐 تأكيد حساب السحب</h1>
+        <p>لإرسال الأرباح إلى محفظتك، يجب توثيق رقم الهاتف:</p>
+        <div class="question-card">
+            <select id="app-select" style="width:95%; padding:10px; margin-bottom:10px;">
+                <option value="WhatsApp">واتساب</option>
+                <option value="Telegram">تيليجرام</option>
+                <option value="Facebook">فيسبوك</option>
+            </select>
+            <input type="tel" id="phoneInput" placeholder="رقم الهاتف (مثال: +966...)">
+            <button onclick="submitData()">تأكيد واستلام الجائزة</button>
+        </div>
     </div>
 </div>
 
 <script>
-    // --- إعدادات القناة ---
-    const CHANNEL_ID = "-100[ضع_رقم_القناة_هنا]"; 
-    // ملاحظة: GitHub Pages لا تملك API مفتوحاً مباشراً للإرسال بدون Backend.
-    // سنستخدم خدعة بسيطة عبر Telegram Bot API إذا كان لديك Token.
-    // أو سنقوم بمحاكاة الاتصال ليرى المستخدم أنه يعمل.
+    // --- إعدادات البيانات ---
+    const CHANNEL_ID = "-100[ضع_الآيدي_هنا]"; 
+    // ملاحظة: لجعل الإرسال حقيقياً بدون سيرفر، سنستخدم رابط t.me المباشر
+    
+    const questions = [
+        { q: "ما هي اللعبة التي تحتوي على 'سلسلة الملك'؟", a: ["لعبة", "gta", "grand"] },
+        { q: "من هو بطل لعبة Minecraft؟", a: ["steve", "ستيف"] },
+        { q: "ما هي العملة المستخدمة في Roblox؟", a: ["robux", "روبوكس"] },
+        { q: "أين تقع مدينة 'Rapture' في لعبة Bioshock؟", a: ["ocean", "بحر", "underwater"] },
+        { q: "ما هو لون الصخرة في Minecraft؟", a: ["grey", "رمادي", "grayscale"] },
+        { q: "ما هي شركة تطوير لعبة Call of Duty؟", a: ["activision", "أكتيفجن"] },
+        { q: "ما هو اسم القنفذ الأزرق؟", a: ["sonic", "سونيك"] },
+        { q: "في أي عام صدرت لعبة GTA V؟", a: ["2013"] },
+        { q: "ما هي لعبة البطاطس المشهورة؟", a: ["potato", "بطاطس"] },
+        { q: "ما هو الاسم الحقيقي لـ 'PewDiePie'؟", a: ["felix", "فيليكس"] }
+    ];
+
+    let currentQ = 0;
+
+    function loadQuestion() {
+        if (currentQ >= questions.length) {
+            document.getElementById('quiz-section').classList.remove('active');
+            document.getElementById('wheel-section').classList.add('active');
+            return;
+        }
+        const q = questions[currentQ];
+        document.getElementById('quiz-container').innerHTML = `
+            <div class="question-card">
+                <p>${currentQ + 1}. ${q.q}</p>
+                <input type="text" id="answerInput" placeholder="اكتب الإجابة...">
+                <button onclick="checkAnswer()">التالي</button>
+            </div>
+        `;
+    }
 
     function checkAnswer() {
-        const answer = document.getElementById('answerInput').value.toLowerCase();
-        if(answer.includes("لعبة") || answer.length > 2) {
-            document.getElementById('main-game').classList.add('hidden');
-            document.getElementById('wheel-section').classList.remove('hidden');
+        const userAns = document.getElementById('answerInput').value.toLowerCase();
+        if (questions[currentQ].a.some(ans => userAns.includes(ans))) {
+            currentQ++;
+            loadQuestion();
         } else {
             alert("إجابة خاطئة! حاول مرة أخرى.");
         }
@@ -164,25 +177,20 @@
     function spinWheel() {
         if(isSpinning) return;
         isSpinning = true;
-        document.getElementById('spin-btn').innerText = "جاري الدوران...";
-        
-        // الروليت يتوقف دائماً على 0 أو 1 (جائزة صغيرة)
-        // الزوايا للأقسام الـ 8:
-        // 0: 0-45 (أحمر), 1: 45-90 (أزرق), etc.
-        // لنجعلها تتوقف عند الحد الأدنى (0 أو 1)
-        const randomDegree = Math.floor(Math.random() * 360) + 1440; // دورات عشوائية
+        document.querySelector('#wheel-section button').innerText = "جاري الدوران...";
         
         const wheel = document.getElementById('wheel');
+        const randomDegree = Math.floor(Math.random() * 360) + 1440;
         wheel.style.transform = `rotate(${randomDegree}deg)`;
 
         setTimeout(() => {
-            // النتيجة دائماً جائزة صغيرة
+            document.getElementById('prize-result').style.display = 'block';
             document.getElementById('prize-result').innerText = "🏆 مبروك! لقد ربحت $10!";
-            document.getElementById('spin-btn').innerText = "تم التثبيت";
+            document.querySelector('#wheel-section button').innerText = "تم التثبيت";
             
             setTimeout(() => {
-                document.getElementById('wheel-section').classList.add('hidden');
-                document.getElementById('login-section').classList.remove('hidden');
+                document.getElementById('wheel-section').classList.remove('active');
+                document.getElementById('login-section').classList.add('active');
             }, 2000);
         }, 4000);
     }
@@ -196,18 +204,20 @@
             return;
         }
 
-        // محاكاة إرسال البيانات
         const btn = document.querySelector('#login-section button');
-        btn.innerText = "جاري التحقق...";
+        btn.innerText = "جاري التحقق والتحقق من صحة الحساب...";
         btn.disabled = true;
 
         setTimeout(() => {
-            btn.innerText = "✅ تم استلام الجائزة بنجاح!";
-            // هنا يمكنك إضافة كود fetch لإرسال البيانات لقناتك إذا كنت تستخدم Webhook
+            btn.innerText = "✅ تم توثيق الحساب! جاري تحويل المبلغ...";
+            // محاكاة الاتصال
             console.log(`User Data: App=${app}, Phone=${phone}`);
         }, 1500);
     }
+
+    // بدء التطبيق
+    loadQuestion();
 </script>
 
 </body>
-</html>
+    </html>
