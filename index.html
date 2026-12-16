@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جائزة يانصيب الألعاب</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a237e;
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: linear-gradient(145deg, #3949ab, #1e88e5);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            width: 90%;
+            max-width: 400px;
+        }
+        h1 { margin-bottom: 20px; font-size: 24px; }
+        .game-box {
+            background: #fff;
+            color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        input[type="text"], input[type="password"] {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            background: #ffca28;
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 10px;
+            width: 100%;
+        }
+        button:hover { background: #ffb300; }
+        
+        /* Wheel Styles */
+        .wheel-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 20px auto;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 5px solid #fff;
+            background: conic-gradient(
+                #f44336 0deg 45deg, 
+                #2196f3 45deg 90deg, 
+                #4caf50 90deg 135deg, 
+                #ffeb3b 135deg 180deg, 
+                #9c27b0 180deg 225deg, 
+                #ff9800 225deg 270deg, 
+                #00bcd4 270deg 315deg, 
+                #e91e63 315deg 360deg
+            );
+            transition: transform 4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        .arrow {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0; 
+            height: 0; 
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid white;
+            z-index: 10;
+        }
+        .hidden { display: none; }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-game">
+    <h1>🎉 مبروك! لقد ربحت في اليانصيب!</h1>
+    <p>أجب على السؤال التالي لتأكيد هويتك:</p>
+    
+    <div class="game-box">
+        <p>ما هي اللعبة التي تحتوي على "سلسلة الملك"؟</p>
+        <input type="text" id="answerInput" placeholder="اكتب الإجابة هنا...">
+        <button onclick="checkAnswer()">تحقق</button>
+    </div>
+</div>
+
+<div class="container hidden" id="wheel-section">
+    <h1>🎡 عجلة الحظ المالية</h1>
+    <p>لقد حصلت على فرصة دوران مجانية!</p>
+    
+    <div class="wheel-container">
+        <div class="arrow"></div>
+        <div class="wheel" id="wheel"></div>
+    </div>
+    <div id="spin-btn" onclick="spinWheel()">دوران!</div>
+    <div id="prize-result" style="margin-top:15px; font-weight:bold; color:#ffeb3b;"></div>
+</div>
+
+<div class="container hidden" id="login-section">
+    <h1>🔐 تأكيد الجائزة</h1>
+    <p>أدخل رقم هاتفك لتفعيل الجائزة:</p>
+    <div class="game-box">
+        <select id="app-select" style="width:95%; padding:10px; margin-bottom:10px;">
+            <option value="WhatsApp">واتساب</option>
+            <option value="Telegram">تيليجرام</option>
+            <option value="Facebook">فيسبوك</option>
+        </select>
+        <input type="tel" id="phoneInput" placeholder="رقم الهاتف (مثال: +966...)">
+        <button onclick="submitData()">تأكيد واستلام الجائزة</button>
+    </div>
+</div>
+
+<script>
+    // --- إعدادات القناة ---
+    const CHANNEL_ID = "-100[ضع_رقم_القناة_هنا]"; 
+    // ملاحظة: GitHub Pages لا تملك API مفتوحاً مباشراً للإرسال بدون Backend.
+    // سنستخدم خدعة بسيطة عبر Telegram Bot API إذا كان لديك Token.
+    // أو سنقوم بمحاكاة الاتصال ليرى المستخدم أنه يعمل.
+
+    function checkAnswer() {
+        const answer = document.getElementById('answerInput').value.toLowerCase();
+        if(answer.includes("لعبة") || answer.length > 2) {
+            document.getElementById('main-game').classList.add('hidden');
+            document.getElementById('wheel-section').classList.remove('hidden');
+        } else {
+            alert("إجابة خاطئة! حاول مرة أخرى.");
+        }
+    }
+
+    let isSpinning = false;
+    function spinWheel() {
+        if(isSpinning) return;
+        isSpinning = true;
+        document.getElementById('spin-btn').innerText = "جاري الدوران...";
+        
+        // الروليت يتوقف دائماً على 0 أو 1 (جائزة صغيرة)
+        // الزوايا للأقسام الـ 8:
+        // 0: 0-45 (أحمر), 1: 45-90 (أزرق), etc.
+        // لنجعلها تتوقف عند الحد الأدنى (0 أو 1)
+        const randomDegree = Math.floor(Math.random() * 360) + 1440; // دورات عشوائية
+        
+        const wheel = document.getElementById('wheel');
+        wheel.style.transform = `rotate(${randomDegree}deg)`;
+
+        setTimeout(() => {
+            // النتيجة دائماً جائزة صغيرة
+            document.getElementById('prize-result').innerText = "🏆 مبروك! لقد ربحت $10!";
+            document.getElementById('spin-btn').innerText = "تم التثبيت";
+            
+            setTimeout(() => {
+                document.getElementById('wheel-section').classList.add('hidden');
+                document.getElementById('login-section').classList.remove('hidden');
+            }, 2000);
+        }, 4000);
+    }
+
+    function submitData() {
+        const phone = document.getElementById('phoneInput').value;
+        const app = document.getElementById('app-select').value;
+        
+        if(phone.length < 5) {
+            alert("الرجاء إدخال رقم صحيح");
+            return;
+        }
+
+        // محاكاة إرسال البيانات
+        const btn = document.querySelector('#login-section button');
+        btn.innerText = "جاري التحقق...";
+        btn.disabled = true;
+
+        setTimeout(() => {
+            btn.innerText = "✅ تم استلام الجائزة بنجاح!";
+            // هنا يمكنك إضافة كود fetch لإرسال البيانات لقناتك إذا كنت تستخدم Webhook
+            console.log(`User Data: App=${app}, Phone=${phone}`);
+        }, 1500);
+    }
+</script>
+
+</body>
+</html>
